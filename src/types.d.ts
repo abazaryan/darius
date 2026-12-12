@@ -1,11 +1,13 @@
 declare module 'lunar-javascript' {
   export interface Lunar {
     getYear(): number;
-    /** Номер месяца; отрицательный — високосный (闰). */
+    /** Номер месяца; отрицательный — високосный. */
     getMonth(): number;
     getDay(): number;
-    getYearInGanZhi(): string;
-    getYearShengXiao(): string;
+    /** Небесный ствол года, 0–9. */
+    getYearGanIndex(): number;
+    /** Земная ветвь года, 0–11 (0 — Крыса). */
+    getYearZhiIndex(): number;
   }
   export interface SolarDate { getLunar(): Lunar; toYmd(): string }
   export const Solar: { fromYmd(y: number, m: number, d: number): SolarDate };

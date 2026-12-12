@@ -2,7 +2,7 @@
   "name": "darius",
   "private": true,
   "version": "1.0.0",
-  "description": "Darius — народная таблица 清宫表 как офлайн-PWA",
+  "description": "Darius — китайская народная таблица цингунбяо как офлайн-PWA",
   "type": "module",
   "scripts": {
     "dev": "vite",

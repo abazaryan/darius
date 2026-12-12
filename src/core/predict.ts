@@ -19,7 +19,7 @@ export interface Prediction {
   diverge: boolean;
 }
 
-/** Возраст 虚岁 матери на дату и результат по таблице — двумя способами. */
+/** Возраст сюйсуй матери на дату и результат по таблице — двумя способами. */
 export function predict(birth: YMD, date: YMD): Prediction {
   const lb = toLunar(birth);
   const l = toLunar(date);

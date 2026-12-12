@@ -1,4 +1,4 @@
-// Сравнивает версии таблицы 清宫表 из docs/chart-sources/*.txt клетка за клеткой,
+// Сравнивает версии таблицы цингунбяо из docs/chart-sources/*.txt клетка за клеткой,
 // печатает расхождения и итог по большинству голосов.
 //   node scripts/compare-charts.mjs          — отчёт в консоль
 //   node scripts/compare-charts.mjs --write  — записать src/data/chart.json
@@ -6,13 +6,13 @@
 import fs from 'node:fs';
 
 export const SOURCES = {
-  baike: { name: '百度百科 «清宫表»', url: 'https://baike.baidu.com/item/%E6%B8%85%E5%AE%AB%E8%A1%A8/1997868', lang: 'zh', how: 'HTML-таблица' },
-  k366: { name: '华易网 «清宫生男生女图»', url: 'https://m.k366.com/gj/snsn.htm', lang: 'zh', how: 'HTML-текст' },
-  udtool: { name: 'UD在线工具箱 «生男生女清宫图»', url: 'https://www.udtool.com/toolbox/nannvbiao.html', lang: 'zh', how: 'HTML-таблица' },
-  yulu88: { name: '知命馆 «清宫图生男生女预测»', url: 'https://www.88yulu.com/qing-gong-tu/', lang: 'zh', how: 'HTML-таблица' },
-  zhouyi: { name: '易安居吉祥网 «生男生女清宫表»', url: 'https://www.zhouyi.cc/zhouyi/snsn/', lang: 'zh', how: 'HTML-таблица (только 19–40)' },
-  dajiazhao: { name: '大家找 «清宫生男生女推算表»', url: 'https://www.dajiazhao.com/yuce/snsn.asp', lang: 'zh', how: 'HTML-таблица (только 19–41)' },
-  genderyc: { name: 'gender-yc.com «清宫图2026最新版»', url: 'https://www.gender-yc.com/', lang: 'zh', how: 'HTML-таблица' },
+  baike: { name: 'Байду Байкэ, статья «Цингунбяо»', url: 'https://baike.baidu.com/item/%E6%B8%85%E5%AE%AB%E8%A1%A8/1997868', lang: 'zh', how: 'HTML-таблица' },
+  k366: { name: 'Хуаи (k366.com), «Таблица Цингун: мальчик или девочка»', url: 'https://m.k366.com/gj/snsn.htm', lang: 'zh', how: 'HTML-текст' },
+  udtool: { name: 'UD Toolbox (udtool.com), «Таблица Цингун: мальчик или девочка»', url: 'https://www.udtool.com/toolbox/nannvbiao.html', lang: 'zh', how: 'HTML-таблица' },
+  yulu88: { name: 'Чжиминьгуань (88yulu.com), «Таблица Цингун: прогноз пола»', url: 'https://www.88yulu.com/qing-gong-tu/', lang: 'zh', how: 'HTML-таблица' },
+  zhouyi: { name: 'Ианьцзюй (zhouyi.cc), «Таблица цингунбяо»', url: 'https://www.zhouyi.cc/zhouyi/snsn/', lang: 'zh', how: 'HTML-таблица (только 19–40)' },
+  dajiazhao: { name: 'Дацзячжао (dajiazhao.com), «Расчётная таблица Цингун»', url: 'https://www.dajiazhao.com/yuce/snsn.asp', lang: 'zh', how: 'HTML-таблица (только 19–41)' },
+  genderyc: { name: 'gender-yc.com, «Таблица Цингун, версия 2026»', url: 'https://www.gender-yc.com/', lang: 'zh', how: 'HTML-таблица' },
   travelchinaguide: { name: 'Travel China Guide «Chinese Gender Predictor»', url: 'https://www.travelchinaguide.com/intro/chinese-gender-calendar.htm', lang: 'en', how: 'картинка; цвет каждой клетки считан программно' },
   asianparent: { name: 'theAsianparent (SG) «Predicting the gender of your baby»', url: 'https://sg.theasianparent.com/predicting_gender_of_baby', lang: 'en', how: 'текст, транспонированная таблица' },
 };
@@ -60,7 +60,7 @@ if (ties.length) { console.error('НИЧЬЯ — нужно решение вл�
 
 if (process.argv.includes('--write')) {
   const out = {
-    description: 'Народная таблица 清宫表 (清宫生男生女表). Строки — условный лунный возраст матери (虚岁) 18–45, столбцы — лунный месяц зачатия 1–12. B — мальчик, G — девочка. Значение каждой клетки — по большинству из опубликованных версий (см. docs/chart-report.md).',
+    description: 'Китайская народная таблица цингунбяо (Qinggongbiao). Строки — условный лунный возраст матери (сюйсуй) 18–45, столбцы — лунный месяц зачатия 1–12. B — мальчик, G — девочка. Значение каждой клетки — по большинству из опубликованных версий (см. docs/chart-report.md).',
     ageMin: 18,
     ageMax: 45,
     legend: { B: 'boy', G: 'girl' },

@@ -1,7 +1,7 @@
 {
   "name": "Darius",
   "short_name": "Darius",
-  "description": "Народная таблица 清宫表 по лунному календарю",
+  "description": "Китайская народная таблица по лунному календарю",
   "lang": "ru",
   "dir": "ltr",
   "id": "./",

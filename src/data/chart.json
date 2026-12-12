@@ -1,5 +1,5 @@
 {
-  "description": "Народная таблица 清宫表 (清宫生男生女表). Строки — условный лунный возраст матери (虚岁) 18–45, столбцы — лунный месяц зачатия 1–12. B — мальчик, G — девочка. Значение каждой клетки — по большинству из опубликованных версий (см. docs/chart-report.md).",
+  "description": "Китайская народная таблица цингунбяо (Qinggongbiao). Строки — условный лунный возраст матери (сюйсуй) 18–45, столбцы — лунный месяц зачатия 1–12. B — мальчик, G — девочка. Значение каждой клетки — по большинству из опубликованных версий (см. docs/chart-report.md).",
   "ageMin": 18,
   "ageMax": 45,
   "legend": {
@@ -48,7 +48,7 @@
     },
     {
       "id": "baike",
-      "name": "百度百科 «清宫表»",
+      "name": "Байду Байкэ, статья «Цингунбяо»",
       "url": "https://baike.baidu.com/item/%E6%B8%85%E5%AE%AB%E8%A1%A8/1997868",
       "lang": "zh",
       "how": "HTML-таблица",
@@ -57,7 +57,7 @@
     },
     {
       "id": "dajiazhao",
-      "name": "大家找 «清宫生男生女推算表»",
+      "name": "Дацзячжао (dajiazhao.com), «Расчётная таблица Цингун»",
       "url": "https://www.dajiazhao.com/yuce/snsn.asp",
       "lang": "zh",
       "how": "HTML-таблица (только 19–41)",
@@ -66,7 +66,7 @@
     },
     {
       "id": "genderyc",
-      "name": "gender-yc.com «清宫图2026最新版»",
+      "name": "gender-yc.com, «Таблица Цингун, версия 2026»",
       "url": "https://www.gender-yc.com/",
       "lang": "zh",
       "how": "HTML-таблица",
@@ -75,7 +75,7 @@
     },
     {
       "id": "k366",
-      "name": "华易网 «清宫生男生女图»",
+      "name": "Хуаи (k366.com), «Таблица Цингун: мальчик или девочка»",
       "url": "https://m.k366.com/gj/snsn.htm",
       "lang": "zh",
       "how": "HTML-текст",
@@ -93,7 +93,7 @@
     },
     {
       "id": "udtool",
-      "name": "UD在线工具箱 «生男生女清宫图»",
+      "name": "UD Toolbox (udtool.com), «Таблица Цингун: мальчик или девочка»",
       "url": "https://www.udtool.com/toolbox/nannvbiao.html",
       "lang": "zh",
       "how": "HTML-таблица",
@@ -102,7 +102,7 @@
     },
     {
       "id": "yulu88",
-      "name": "知命馆 «清宫图生男生女预测»",
+      "name": "Чжиминьгуань (88yulu.com), «Таблица Цингун: прогноз пола»",
       "url": "https://www.88yulu.com/qing-gong-tu/",
       "lang": "zh",
       "how": "HTML-таблица",
@@ -111,7 +111,7 @@
     },
     {
       "id": "zhouyi",
-      "name": "易安居吉祥网 «生男生女清宫表»",
+      "name": "Ианьцзюй (zhouyi.cc), «Таблица цингунбяо»",
       "url": "https://www.zhouyi.cc/zhouyi/snsn/",
       "lang": "zh",
       "how": "HTML-таблица (только 19–40)",

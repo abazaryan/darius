@@ -6,15 +6,15 @@ export interface LunarDate {
   year: number;
   /** Номер месяца 1–12 (без знака). */
   month: number;
-  /** Високосный месяц (闰月). */
+  /** Високосный месяц (жуньюэ). */
   leap: boolean;
   /** День лунного месяца, с 1. */
   day: number;
   /** Число дней в этом лунном месяце (29 или 30). */
   monthDays: number;
-  /** Год в системе 干支, например «丙午». */
+  /** Год 60-летнего цикла кириллицей, например «бин-у». */
   ganzhi: string;
-  /** Животное года по-китайски, например «马». */
+  /** Животное года в родительном падеже, например «Лошади». */
   animal: string;
 }
 
@@ -28,8 +28,8 @@ export function toLunar(v: YMD): LunarDate {
     leap: m < 0,
     day: l.getDay(),
     monthDays: LunarMonth.fromYm(l.getYear(), m).getDayCount(),
-    ganzhi: l.getYearInGanZhi(),
-    animal: l.getYearShengXiao(),
+    ganzhi: `${STEMS[l.getYearGanIndex()]}-${BRANCHES[l.getYearZhiIndex()]}`,
+    animal: ANIMALS[l.getYearZhiIndex()],
   };
 }
 
@@ -50,11 +50,7 @@ export function lunarMonthStart(v: YMD, l = toLunar(v)): YMD {
   return addDays(v, 1 - l.day);
 }
 
-const ANIMALS_RU: Record<string, string> = {
-  鼠: 'Крысы', 牛: 'Быка', 虎: 'Тигра', 兔: 'Кролика', 龙: 'Дракона', 蛇: 'Змеи',
-  马: 'Лошади', 羊: 'Козы', 猴: 'Обезьяны', 鸡: 'Петуха', 狗: 'Собаки', 猪: 'Свиньи',
-};
-
-export function animalRu(animal: string): string {
-  return ANIMALS_RU[animal] ?? animal;
-}
+// Названия циклических знаков — транслитерация по системе Палладия (без иероглифов).
+const STEMS = ['цзя', 'и', 'бин', 'дин', 'у', 'цзи', 'гэн', 'синь', 'жэнь', 'гуй'];
+const BRANCHES = ['цзы', 'чоу', 'инь', 'мао', 'чэнь', 'сы', 'у', 'вэй', 'шэнь', 'ю', 'сюй', 'хай'];
+const ANIMALS = ['Крысы', 'Быка', 'Тигра', 'Кролика', 'Дракона', 'Змеи', 'Лошади', 'Козы', 'Обезьяны', 'Петуха', 'Собаки', 'Свиньи'];

@@ -1,7 +1,7 @@
 import './styles.css';
 import { AGE_MAX, AGE_MIN, type ChartResult } from './core/chart';
 import { parseISO, toISO, today, type YMD } from './core/dates';
-import { LEAP_SPLIT_DAY, animalRu, toLunar } from './core/lunar';
+import { LEAP_SPLIT_DAY, toLunar } from './core/lunar';
 import { fit, periods, type Period, type Want } from './core/predict';
 import { escapeHtml, fullDate, range, resultText, shortRange, years } from './ui/format';
 import { icons } from './ui/icons';
@@ -43,7 +43,6 @@ function chip(r: ChartResult, label = ''): string {
 
 const ordinal = (n: number) => `${n}-й`;
 const ordinalIns = (n: number) => `${n}-м`;
-const CN_MONTH = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
 
 function monthLabel(p: Period): string {
   if (!p.leap) return `${ordinal(p.lunarMonth)} лунный месяц`;
@@ -72,7 +71,7 @@ function card(p: Period, birthLunarYear: number | null): string {
         <span class="dates">${range(p.start, p.end)}${p.current ? ' <span class="now">сейчас</span>' : ''}</span>
         <span class="chevron">${icons.chevron}</span>
       </span>
-      <span class="meta">${monthLabel(p)} · ${p.lunarYear} ${p.ganzhi}</span>
+      <span class="meta">${monthLabel(p)} · ${p.lunarYear}, год ${p.animal}</span>
       ${has ? `<span class="chips">${headChips(p)}</span>` : ''}
       ${f === 'partial' ? `<span class="fit-note">${fitLabel}</span>` : ''}
       ${diverge ? `<span class="warn-line">${icons.warn}Способы расчёта возраста расходятся</span>` : ''}
@@ -83,11 +82,11 @@ function card(p: Period, birthLunarYear: number | null): string {
 
 function details(p: Period, birthLunarYear: number | null): string {
   const monthText = p.leap
-    ? `високосный ${ordinal(p.lunarMonth)} (闰${CN_MONTH[p.lunarMonth]}月); ${p.half === 1 ? `дни 1–${LEAP_SPLIT_DAY} считаются ${ordinalIns(p.lunarMonth)} месяцем` : `дни ${LEAP_SPLIT_DAY + 1}–конец считаются ${ordinalIns(p.tableMonth)} месяцем`}`
-    : `${ordinal(p.lunarMonth)} (${CN_MONTH[p.lunarMonth]}月)`;
+    ? `високосный ${ordinal(p.lunarMonth)} (жуньюэ); ${p.half === 1 ? `дни 1–${LEAP_SPLIT_DAY} считаются ${ordinalIns(p.lunarMonth)} месяцем` : `дни ${LEAP_SPLIT_DAY + 1}–конец считаются ${ordinalIns(p.tableMonth)} месяцем`}`
+    : ordinal(p.lunarMonth);
   let html = `<dl>
     <dt>Лунный месяц</dt><dd>${monthText}</dd>
-    <dt>Лунный год</dt><dd>${p.lunarYear} · ${p.ganzhi}, год ${animalRu(p.animal)}</dd>
+    <dt>Лунный год</dt><dd>${p.lunarYear}, год ${p.animal} (${p.ganzhi})</dd>
     <dt>Столбец таблицы</dt><dd>${p.tableMonth}</dd>
   </dl>`;
   if (!birth || birthLunarYear === null) {
@@ -95,7 +94,7 @@ function details(p: Period, birthLunarYear: number | null): string {
   }
   const s0 = p.segments[0].prediction!;
   const age = (n: number) => `${years(n)}${n < AGE_MIN || n > AGE_MAX ? ' (таблица — только 18–45)' : ''}`;
-  const wayA = `<div class="way"><h3>Способ A — классический 虚岁</h3>
+  const wayA = `<div class="way"><h3>Способ A — классический (сюйсуй)</h3>
       <p>лунный год месяца − лунный год рождения + 1 = ${p.lunarYear} − ${birthLunarYear} + 1</p>
       <div class="res">Возраст: <b>${age(s0.ageA)}</b> ${chip(s0.resultA)}</div></div>`;
   const wayB = `<div class="way"><h3>Способ B — упрощённый</h3>
@@ -130,7 +129,7 @@ function render(): void {
   app.innerHTML = `
     <header class="top">
       ${icons.moon}
-      <div><h1 class="brand">Darius</h1><p class="tagline">Народная таблица 清宫表 по лунному календарю</p></div>
+      <div><h1 class="brand">Darius</h1><p class="tagline">Китайская народная таблица по лунному календарю</p></div>
     </header>
     <main>
       <section class="panel" aria-label="Данные">
@@ -140,7 +139,7 @@ function render(): void {
           ${icons.calendar}
           <input id="birth" type="date" min="1950-01-01" max="${toISO(now)}" value="${birth ? toISO(birth) : ''}" aria-describedby="birth-hint">
         </div>
-        <p class="hint" id="birth-hint">${birth ? `Лунный год рождения: ${birthLunarYear} (${escapeHtml(toLunar(birth).ganzhi)})` : 'Нужна только дата рождения матери — данные отца таблица не использует.'}</p>
+        <p class="hint" id="birth-hint">${birth ? `Лунный год рождения: ${birthLunarYear}, год ${toLunar(birth).animal}` : 'Нужна только дата рождения матери — данные отца таблица не использует.'}</p>
         <fieldset class="want">
           <legend>Хотим</legend>
           <div class="segmented">
@@ -172,14 +171,14 @@ function howItWorks(): string {
     <summary>Как это считается <span class="chevron">${icons.chevron}</span></summary>
     <div class="how-body">
       <h3>Что это за таблица</h3>
-      <p>清宫表 («таблица из императорского дворца») — народная таблица. Она использует только два числа: условный лунный возраст матери (虚岁, 18–45) и лунный месяц зачатия (1–12). Данные отца не нужны.</p>
+      <p>Цингунбяо (Qinggongbiao, «таблица из императорского дворца») — китайская народная таблица. Она использует только два числа: условный лунный возраст матери (сюйсуй, xusui, 18–45) и лунный месяц зачатия (1–12). Данные отца не нужны.</p>
       <h3>Месяц</h3>
       <p>Берётся лунный месяц <b>даты зачатия</b> (не последней менструации). Даты лунных месяцев переведены в обычные с помощью библиотеки lunar-javascript и сверены с таблицами Гонконгской обсерватории (1960–2031, каждый день).</p>
-      <h3>Високосный месяц (闰月)</h3>
-      <p>Иногда в лунном году 13 месяцев: один повторяется. Дни 1–15 такого месяца считаются его номером, дни 16–конец — номером следующего месяца. В ближайшие годы это 闰五月 2028 года: 23 июня — 7 июля считаются 5-м месяцем, 8–21 июля — 6-м.</p>
+      <h3>Високосный месяц (жуньюэ)</h3>
+      <p>Иногда в лунном году 13 месяцев: один повторяется. Дни 1–15 такого месяца считаются его номером, дни 16–конец — номером следующего месяца. В ближайшие годы это високосный 5-й месяц 2028 года: 23 июня — 7 июля считаются 5-м месяцем, 8–21 июля — 6-м.</p>
       <h3>Возраст — двумя способами</h3>
       <ul>
-        <li><b>A — классический 虚岁:</b> лунный год зачатия − лунный год рождения + 1. Лунный год начинается с китайского Нового года (конец января — середина февраля).</li>
+        <li><b>A — классический (сюйсуй):</b> лунный год зачатия − лунный год рождения + 1. Лунный год начинается с китайского Нового года (конец января — середина февраля).</li>
         <li><b>B — упрощённый:</b> обычный год зачатия − обычный год рождения + 1.</li>
       </ul>
       <p>Они расходятся, если дата рождения или дата зачатия попадает между 1 января и китайским Новым годом. Тогда показаны оба результата и предупреждение «Способы расчёта возраста расходятся».</p>
