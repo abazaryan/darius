@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "darius-preview", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "preview", "--port", "4317", "--strictPort"], "port": 4317 }
+  ]
+}
