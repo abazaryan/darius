@@ -4,6 +4,7 @@ import { parseISO, toISO, today, type YMD } from './core/dates';
 import { LEAP_SPLIT_DAY, toLunar } from './core/lunar';
 import { fit, periods, type Period, type Want } from './core/predict';
 import { escapeHtml, fullDate, range, resultText, shortRange, years } from './ui/format';
+import { emblem } from './ui/emblem';
 import { icons } from './ui/icons';
 import { registerServiceWorker } from './ui/sw';
 
@@ -128,7 +129,7 @@ function render(): void {
   const scrollY = window.scrollY;
   app.innerHTML = `
     <header class="top">
-      ${icons.moon}
+      ${emblem}
       <div><h1 class="brand">Darius</h1><p class="tagline">Китайская народная таблица по лунному календарю</p></div>
     </header>
     <main>

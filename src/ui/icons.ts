@@ -10,5 +10,4 @@ export const icons = {
   calendar: svg('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
   chevron: svg('<path d="M6 9l6 6 6-6"/>'),
   warn: svg('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.1"/>'),
-  moon: `<svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><defs><mask id="logo-m"><rect width="512" height="512" fill="#fff"/><circle cx="306" cy="222" r="150" fill="#000"/></mask></defs><rect width="512" height="512" rx="112" fill="#1F2A44"/><circle cx="256" cy="256" r="168" fill="#E0BE55" mask="url(#logo-m)"/><circle cx="372" cy="150" r="9" fill="#F3EEDF"/></svg>`,
 };

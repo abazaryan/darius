@@ -70,7 +70,7 @@ main { flex: 1; padding-bottom: 24px; }
 
 /* Шапка */
 .top { display: flex; align-items: center; gap: 12px; padding: 8px 0 18px; }
-.top svg { width: 36px; height: 36px; flex: none; }
+.top svg { width: 48px; height: 48px; flex: none; border-radius: 11px; }
 .brand { font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; font-size: 1.6rem; line-height: 1.1; margin: 0; letter-spacing: .01em; }
 .tagline { margin: 2px 0 0; color: var(--muted); font-size: .9375rem; }
 

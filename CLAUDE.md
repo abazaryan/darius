@@ -19,7 +19,7 @@
 ## Стек
 Vite + TypeScript без фреймворка, vitest. `src/core/` — расчёт (без DOM), `src/ui/` и `src/main.ts` — интерфейс.
 Service worker генерируется при сборке (`vite.config.ts` + `src/sw-template.js`): кэш всей сборки, версия = хэш содержимого, плашка «Доступна новая версия».
-Иконки: `npm run icons` (SVG → PNG через headless Edge). Деплой: push в `main` → GitHub Actions → Pages.
+Эмблема: восьмиконечная звезда (руб аль-хизб) с полной луной «Бадр» и имя «داریوش» шрифтом Aref Ruqaa Bold в кривых; `npm run emblem` пишет SVG и `src/ui/emblem.ts`, затем `npm run icons` (SVG → PNG через headless Edge). Деплой: push в `main` → GitHub Actions → Pages.
 
 ## Команды
-`npm test` · `npm run build` · `npm run dev` · `npm run chart` · `npm run icons`
+`npm test` · `npm run build` · `npm run dev` · `npm run chart` · `npm run emblem` · `npm run icons`
