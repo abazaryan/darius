@@ -1,18 +1,17 @@
-// Иероглифы могут не отображаться на телефоне — в интерфейсе их быть не должно.
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+// Иероглифы могут не отображаться (на телефоне, на GitHub) — в репозитории их быть не должно.
+import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ymd } from '../src/core/dates';
 import { toLunar } from '../src/core/lunar';
 
-const CJK = /[　-鿿豈-﫿＀-￯]/;
-const files = (dir: string): string[] =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)]));
+// Иероглифы, знаки CJK, полноширинные формы и знак замены U+FFFD (испорченная кодировка). Только \u-коды, без самих символов.
+const BAD = /[\u2E80-\u9FFF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF\uFFFD]|[\uD840-\uD87F][\uDC00-\uDFFF]/;
+const tracked = execSync('git ls-files', { encoding: 'utf8' }).trim().split('\n').filter((f) => !/\.(png|ttf|woff2?)$/.test(f));
 
 describe('без иероглифов', () => {
-  it('в исходниках интерфейса, данных и манифесте', () => {
-    const list = [...files('src'), 'index.html', 'public/manifest.webmanifest'].filter((f) => /\.(ts|js|json|css|html|webmanifest)$/.test(f));
-    const bad = list.filter((f) => CJK.test(readFileSync(f, 'utf8')));
+  it('во всех файлах репозитория', () => {
+    const bad = tracked.filter((f) => BAD.test(readFileSync(f, 'utf8')));
     expect(bad).toEqual([]);
   });
   it('год цикла и животное — кириллицей', () => {
