@@ -35,6 +35,18 @@ export function years(n: number): string {
   return `${n} ${w}`;
 }
 
+export const MONTH_NAMES = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+
+/** «январь 2027» */
+export function monthYear(y: number, m: number): string {
+  return `${MONTH_NAMES[m - 1]} ${y}`;
+}
+
+/** Число дней в месяце обычного календаря. */
+export function daysInMonth(y: number, m: number): number {
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
 export function resultText(r: ChartResult): string {
   return r === 'boy' ? 'Мальчик' : r === 'girl' ? 'Девочка' : 'Вне таблицы';
 }

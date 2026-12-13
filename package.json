@@ -1,8 +1,8 @@
 {
   "name": "darius",
   "private": true,
-  "version": "1.0.0",
-  "description": "Darius — китайская народная таблица цингунбяо как офлайн-PWA",
+  "version": "1.1.0",
+  "description": "Darius — китайская и японская народные таблицы пола ребёнка как офлайн-PWA",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "chart": "node scripts/compare-charts.mjs",
+    "japanese": "node scripts/compare-japanese.mjs",
     "icons": "node scripts/render-icons.mjs",
     "emblem": "node scripts/build-emblem.mjs"
   },

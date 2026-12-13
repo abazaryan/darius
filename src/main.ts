@@ -1,26 +1,31 @@
 import './styles.css';
 import { AGE_MAX, AGE_MIN, type ChartResult } from './core/chart';
-import { parseISO, toISO, today, type YMD } from './core/dates';
+import { parseISO, toISO, today, ymd, type YMD } from './core/dates';
 import { LEAP_SPLIT_DAY, toLunar } from './core/lunar';
 import { fit, periods, type Period, type Want } from './core/predict';
-import { escapeHtml, fullDate, range, resultText, shortRange, years } from './ui/format';
+import { japaneseMonths, jpFit, type JpMonth, type JpPrediction } from './core/japanese';
+import { daysInMonth, escapeHtml, fullDate, MONTH_NAMES, monthYear, range, resultText, shortRange, years } from './ui/format';
 import { emblem } from './ui/emblem';
 import { icons } from './ui/icons';
 import { registerServiceWorker } from './ui/sw';
 
 // ---------- Хранение (только localStorage этого устройства) ----------
 const KEY = 'darius:v1';
-interface Saved { birth: string | null; want: Want }
+type Section = 'cn' | 'jp';
+interface Saved { birth: string | null; want: Want; father: number | null; section: Section }
 function load(): Saved {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Saved> | null;
     const want: Want = v?.want === 'boy' || v?.want === 'girl' ? v.want : 'all';
-    return { birth: parseISO(v?.birth ?? null) ? v!.birth! : null, want };
+    const father = Number.isInteger(v?.father) && v!.father! >= 1 && v!.father! <= 12 ? v!.father! : null;
+    const section: Section = v?.section === 'jp' ? 'jp' : 'cn';
+    return { birth: parseISO(v?.birth ?? null) ? v!.birth! : null, want, father, section };
   } catch {
-    return { birth: null, want: 'all' };
+    return { birth: null, want: 'all', father: null, section: 'cn' };
   }
 }
-function save(s: Saved): void {
+function save(): void {
+  const s: Saved = { birth: birth ? toISO(birth) : null, want, father, section };
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* приватный режим и т. п. — просто не запоминаем */ }
 }
 function clear(): void {
@@ -31,6 +36,9 @@ function clear(): void {
 const saved = load();
 let birth: YMD | null = parseISO(saved.birth);
 let want: Want = saved.want;
+/** Месяц рождения мужа (1–12) — только для японской таблицы. */
+let father: number | null = saved.father;
+let section: Section = saved.section;
 let now = today();
 const open = new Set<string>();
 
@@ -123,24 +131,19 @@ function wantOption(value: Want, label: string, icon: string): string {
   return `<label><input type="radio" name="want" value="${value}" ${want === value ? 'checked' : ''}><span>${icon}${label}</span></label>`;
 }
 
-function render(): void {
-  const list = periods(now, birth, 24);
-  const birthLunarYear = birth ? toLunar(birth).year : null;
-  const scrollY = window.scrollY;
-  app.innerHTML = `
-    <header class="top">
-      ${emblem}
-      <div><h1 class="brand">Darius</h1><p class="tagline">Китайская народная таблица по лунному календарю</p></div>
-    </header>
-    <main>
-      <section class="panel" aria-label="Данные">
+function birthField(hint: string): string {
+  return `
         <label class="field-label" for="birth">Дата рождения жены</label>
         <div class="datefield">
           <span class="${birth ? '' : 'placeholder'}">${birth ? escapeHtml(fullDate(birth)) : 'Выберите дату'}</span>
           ${icons.calendar}
           <input id="birth" type="date" min="1950-01-01" max="${toISO(now)}" value="${birth ? toISO(birth) : ''}" aria-describedby="birth-hint">
         </div>
-        <p class="hint" id="birth-hint">${birth ? `Лунный год рождения: ${birthLunarYear}, год ${toLunar(birth).animal}` : 'Нужна только дата рождения матери — данные отца таблица не использует.'}</p>
+        <p class="hint" id="birth-hint">${hint}</p>`;
+}
+
+function wantField(): string {
+  return `
         <fieldset class="want">
           <legend>Хотим</legend>
           <div class="segmented">
@@ -148,23 +151,174 @@ function render(): void {
             ${wantOption('girl', 'Девочка', icons.girl)}
             ${wantOption('all', 'Показать всё', icons.both)}
           </div>
-        </fieldset>
-      </section>
+        </fieldset>`;
+}
 
-      <div class="list-head"><h2>24 лунных месяца вперёд</h2><p>по дате зачатия</p></div>
-      ${birth ? '' : '<p class="empty">Укажите дату рождения — появятся возраст и прогноз для каждого месяца.</p>'}
-      <ul class="months">${list.map((p) => card(p, birthLunarYear)).join('')}</ul>
+function sectionOption(value: Section, label: string): string {
+  return `<label><input type="radio" name="section" value="${value}" ${section === value ? 'checked' : ''}><span>${label}</span></label>`;
+}
 
-      ${howItWorks()}
+function render(): void {
+  const scrollY = window.scrollY;
+  const jp = section === 'jp';
+  app.innerHTML = `
+    <header class="top">
+      ${emblem}
+      <div><h1 class="brand">Darius</h1><p class="tagline">${jp ? 'Японская народная таблица по месяцам рождения' : 'Китайская народная таблица по лунному календарю'}</p></div>
+    </header>
+    <fieldset class="sections">
+      <legend class="visually-hidden">Таблица</legend>
+      <div class="segmented two">
+        ${sectionOption('cn', 'Китайская')}
+        ${sectionOption('jp', 'Японская')}
+      </div>
+    </fieldset>
+    <main>
+      ${jp ? japaneseMain() : chineseMain()}
 
       <div class="actions">
         <button class="btn danger" type="button" id="clear">Очистить данные</button>
         <p class="privacy">Данные хранятся только на этом устройстве и никуда не отправляются.</p>
       </div>
     </main>
-    <footer class="honest">Народная таблица. Проверка на 2,8&nbsp;млн родов (Швеция, Villamor 2010) показала точность около 50% — как монетка.</footer>
+    <footer class="honest">${
+      jp
+        ? 'Народная таблица. Научных доказательств точности нет.'
+        : 'Народная таблица. Проверка на 2,8&nbsp;млн родов (Швеция, Villamor 2010) показала точность около 50% — как монетка.'
+    }</footer>
   `;
   window.scrollTo(0, scrollY);
+}
+
+function chineseMain(): string {
+  const list = periods(now, birth, 24);
+  const birthLunarYear = birth ? toLunar(birth).year : null;
+  return `
+      <section class="panel" aria-label="Данные">
+        ${birthField(birth ? `Лунный год рождения: ${birthLunarYear}, год ${toLunar(birth).animal}` : 'Нужна только дата рождения матери — данные отца таблица не использует.')}
+        ${wantField()}
+      </section>
+
+      <div class="list-head"><h2>24 лунных месяца вперёд</h2><p>по дате зачатия</p></div>
+      ${birth ? '' : '<p class="empty">Укажите дату рождения — появятся возраст и прогноз для каждого месяца.</p>'}
+      <ul class="months">${list.map((p) => card(p, birthLunarYear)).join('')}</ul>
+
+      ${howItWorks()}`;
+}
+
+// ---------- Японская таблица ----------
+const STRENGTH_TEXT = { slight: 'небольшой перевес', strong: 'большой перевес', even: 'без перевеса' } as const;
+
+function jpChip(x: JpPrediction): string {
+  const cls = x.lean === 'even' ? 'out' : x.lean;
+  const icon = x.lean === 'boy' ? icons.boy : x.lean === 'girl' ? icons.girl : icons.both;
+  const text = x.lean === 'boy' ? 'Мальчик' : x.lean === 'girl' ? 'Девочка' : 'Поровну';
+  return `<span class="chip ${cls}">${icon}${text}</span><span class="strength">${STRENGTH_TEXT[x.strength]}, ${x.boy}&nbsp;:&nbsp;${x.girl}</span>`;
+}
+
+const xs = (n: number) => `<span class="marks" aria-hidden="true">${'×'.repeat(n)}</span>`;
+
+function jpCard(m: JpMonth): string {
+  const id = `jp-${m.year}-${m.month}`;
+  const expanded = open.has(id);
+  const x = m.prediction;
+  const f = jpFit(m, want);
+  const fitLabel = f === 'match' ? 'совпадает с выбором' : f === 'even' ? 'без перевеса' : f === 'none' ? 'не совпадает с выбором' : '';
+  const head = `
+    <button class="card-head" type="button" aria-expanded="${expanded}" aria-controls="b-${id}" data-id="${id}">
+      <span class="row1">
+        <span class="dates">${monthYear(m.year, m.month)}${m.current ? ' <span class="now">сейчас</span>' : ''}</span>
+        <span class="chevron">${icons.chevron}</span>
+      </span>
+      ${x ? `<span class="meta">Код пары ${x.code}</span><span class="chips">${jpChip(x)}</span>` : ''}
+      ${fitLabel ? `<span class="visually-hidden">${fitLabel}</span>` : ''}
+    </button>`;
+  return `<li class="card fit-${f}">${head}<div class="card-body" id="b-${id}" ${expanded ? '' : 'hidden'}>${jpDetails(m)}</div></li>`;
+}
+
+function jpDetails(m: JpMonth): string {
+  const mother = birth ? birth.m : null;
+  let html = `<dl>
+    <dt>Месяц зачатия</dt><dd>${range(ymd(m.year, m.month, 1), ymd(m.year, m.month, daysInMonth(m.year, m.month)))}</dd>
+    ${m.prediction ? `<dt>Код пары</dt><dd>${m.prediction.code} (жена — ${MONTH_NAMES[mother! - 1]}, муж — ${MONTH_NAMES[father! - 1]})</dd>` : ''}
+  </dl>`;
+  if (!m.prediction) {
+    return html + `<p class="hint">${jpMissing()}</p>`;
+  }
+  const x = m.prediction;
+  const verdict =
+    x.lean === 'even'
+      ? 'Отметок поровну — таблица не отдаёт предпочтения ни мальчику, ни девочке.'
+      : `По таблице ${x.strength === 'strong' ? 'большой' : 'небольшой'} перевес в сторону ${x.lean === 'boy' ? 'мальчика' : 'девочки'}.`;
+  html += `<div class="way">
+      <h3>Отметки в таблице</h3>
+      <p class="formula">Мальчик: ${xs(x.boy)} <b>${x.boy}</b></p>
+      <p class="formula">Девочка: ${xs(x.girl)} <b>${x.girl}</b></p>
+      <div class="res">${jpChip(x)}</div>
+      <p class="formula">${verdict}</p>
+    </div>`;
+  return html;
+}
+
+function jpMissing(): string {
+  if (!father && !birth) return 'Укажите месяц рождения мужа и дату рождения жены — появится прогноз для каждого месяца.';
+  if (!father) return 'Укажите месяц рождения мужа — появится прогноз для каждого месяца.';
+  return 'Укажите дату рождения жены — появится прогноз для каждого месяца.';
+}
+
+function japaneseMain(): string {
+  const list = japaneseMonths(now, father, birth ? birth.m : null, 24);
+  const options = MONTH_NAMES.map((n, i) => `<option value="${i + 1}" ${father === i + 1 ? 'selected' : ''}>${n}</option>`).join('');
+  return `
+      <section class="panel" aria-label="Данные">
+        <label class="field-label" for="father">Месяц рождения мужа</label>
+        <div class="selectfield">
+          <select id="father" aria-describedby="father-hint">
+            <option value="" ${father ? '' : 'selected'}>Выберите месяц</option>
+            ${options}
+          </select>
+          ${icons.chevron}
+        </div>
+        <p class="hint" id="father-hint">Только месяц — год и день таблица не использует.</p>
+        ${
+          birth
+            ? `<p class="field-label mother">Месяц рождения жены: ${MONTH_NAMES[birth.m - 1]}</p>
+               <p class="hint">Из сохранённой даты рождения (${escapeHtml(fullDate(birth))}). Изменить её можно в разделе «Китайская».</p>`
+            : birthField('Из даты нужен только месяц. Она же используется в разделе «Китайская».')
+        }
+        ${wantField()}
+      </section>
+
+      <div class="list-head"><h2>24 месяца вперёд</h2><p>по месяцу зачатия, обычный календарь</p></div>
+      ${father && birth ? '' : `<p class="empty">${jpMissing()}</p>`}
+      <ul class="months">${list.map(jpCard).join('')}</ul>
+
+      ${jpHowItWorks()}`;
+}
+
+function jpHowItWorks(): string {
+  return `<details class="how" id="how">
+    <summary>Как это считается <span class="chevron">${icons.chevron}</span></summary>
+    <div class="how-body">
+      <h3>Что это за таблица</h3>
+      <p>Народная таблица, известная в русскоязычном интернете как «японская». Японских первоисточников найти не удалось. Это отдельная таблица: её результат не связан с китайской, и мы их не объединяем.</p>
+      <h3>Шаг 1: код пары</h3>
+      <p>По первой таблице на пересечении месяца рождения жены и месяца рождения мужа находится «код пары» — число от 1 до 12. Нужны только месяцы: год и день рождения не важны.</p>
+      <h3>Шаг 2: месяц зачатия</h3>
+      <p>Во второй таблице для кода пары и месяца <b>зачатия</b> (обычный календарь, не месяц последней менструации) стоят две шкалы из крестиков — «мальчик» и «девочка». Чем больше крестиков с одной стороны, тем «вероятнее» этот пол по таблице.</p>
+      <ul>
+        <li><b>Поровну</b> — 1 : 1, таблица не отдаёт предпочтения.</li>
+        <li><b>Небольшой перевес</b> — 2 или 3 отметки против одной.</li>
+        <li><b>Большой перевес</b> — от 5 до 10 отметок против одной.</li>
+      </ul>
+      <p>Рядом всегда показано соотношение отметок из таблицы, например 10 : 1.</p>
+      <h3>Откуда значения клеток</h3>
+      <p>Мы сравнили опубликованные версии клетка за клеткой (5 русскоязычных сайтов и 2 упрощённые версии, в том числе англоязычную) и взяли значение по большинству. Первая таблица совпала во всех русскоязычных версиях; во второй одна версия отличалась в 9 клетках из 144 (10 крестиков вместо 9) — на результат это не влияет. Ничьих не было. <a href="https://github.com/abazaryan/darius/blob/main/docs/japanese-chart-report.md" target="_blank" rel="noopener noreferrer">Подробный отчёт</a>.</p>
+      <h3>Насколько это точно</h3>
+      <p>Научных проверок японской таблицы найти не удалось — доказательств её точности нет.</p>
+      <p class="callout">Не пропускайте циклы ради „нужного“ месяца — это снижает шанс забеременеть.</p>
+    </div>
+  </details>`;
 }
 
 function howItWorks(): string {
@@ -197,12 +351,24 @@ app.addEventListener('change', (e) => {
   const t = e.target as HTMLInputElement;
   if (t.id === 'birth') {
     birth = parseISO(t.value);
-    save({ birth: birth ? toISO(birth) : null, want });
+    save();
     render();
-    document.getElementById('birth')?.focus({ preventScroll: true });
+    // В японском разделе после ввода даты поле заменяется строкой «Месяц рождения жены».
+    (document.getElementById('birth') ?? document.getElementById('father'))?.focus({ preventScroll: true });
+  } else if (t.id === 'father') {
+    const v = Number(t.value);
+    father = Number.isInteger(v) && v >= 1 && v <= 12 ? v : null;
+    save();
+    render();
+    document.getElementById('father')?.focus({ preventScroll: true });
+  } else if (t.name === 'section') {
+    section = t.value === 'jp' ? 'jp' : 'cn';
+    save();
+    render();
+    (document.querySelector(`input[name="section"][value="${section}"]`) as HTMLInputElement | null)?.focus({ preventScroll: true });
   } else if (t.name === 'want') {
     want = t.value as Want;
-    save({ birth: birth ? toISO(birth) : null, want });
+    save();
     const howOpen = (document.getElementById('how') as HTMLDetailsElement | null)?.open;
     render();
     if (howOpen) (document.getElementById('how') as HTMLDetailsElement).open = true;
@@ -229,9 +395,10 @@ app.addEventListener('click', (e) => {
     return;
   }
   if (target.closest('#clear')) {
-    if (!confirm('Удалить сохранённую дату рождения и выбор с этого устройства?')) return;
+    if (!confirm('Удалить с этого устройства сохранённую дату рождения жены, месяц рождения мужа и выбор?')) return;
     clear();
     birth = null;
+    father = null;
     want = 'all';
     open.clear();
     render();
